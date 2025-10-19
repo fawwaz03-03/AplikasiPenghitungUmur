@@ -1,14 +1,13 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
-
-/**
- *
- * @author MyLaptop
- */
 import java.time.LocalDate;
 import java.time.Period;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.function.Supplier;
+import javax.swing.JTextArea;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 public class PenghitungUmurHelper {
 
@@ -39,6 +38,61 @@ public class PenghitungUmurHelper {
             case SUNDAY: return "Minggu";
             default: return "";
         }
+    }  
+
+    // 🔽 Fungsi tambahan untuk menampilkan peristiwa penting
+    public void getPeristiwaBarisPerBaris(LocalDate tanggal, JTextArea txtAreaPeristiwa, Supplier<Boolean> shouldStop) {
+        try {
+            if (shouldStop.get()) return;
+
+            String urlString = "https://byabbe.se/on-this-day/" +
+                               tanggal.getMonthValue() + "/" +
+                               tanggal.getDayOfMonth() + "/events.json";
+            URL url = new URL(urlString);
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("GET");
+            conn.setRequestProperty("User-Agent", "Mozilla/5.0");
+
+            int responseCode = conn.getResponseCode();
+            if (responseCode != 200) {
+                throw new Exception("HTTP response code: " + responseCode);
+            }
+
+            BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+            StringBuilder content = new StringBuilder();
+            String inputLine;
+            while ((inputLine = in.readLine()) != null) {
+                if (shouldStop.get()) {
+                    in.close();
+                    conn.disconnect();
+                    javax.swing.SwingUtilities.invokeLater(() ->
+                        txtAreaPeristiwa.setText("Pengambilan data dibatalkan.\n"));
+                    return;
+                }
+                content.append(inputLine);
+            }
+            in.close();
+            conn.disconnect();
+
+            JSONObject json = new JSONObject(content.toString());
+            JSONArray events = json.getJSONArray("events");
+
+            for (int i = 0; i < events.length(); i++) {
+                if (shouldStop.get()) return;
+                JSONObject event = events.getJSONObject(i);
+                String year = event.getString("year");
+                String description = event.getString("description");
+                String peristiwa = year + ": " + description;
+
+                javax.swing.SwingUtilities.invokeLater(() ->
+                    txtAreaPeristiwa.append(peristiwa + "\n"));
+            }
+
+            if (events.length() == 0) {
+                txtAreaPeristiwa.setText("Tidak ada peristiwa penting yang ditemukan pada tanggal ini.");
+            }
+        } catch (Exception e) {
+            txtAreaPeristiwa.setText("Gagal mendapatkan data peristiwa: " + e.getMessage());
+        }
     }
 }
-

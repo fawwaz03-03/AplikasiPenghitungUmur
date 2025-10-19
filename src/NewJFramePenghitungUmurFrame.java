@@ -12,12 +12,13 @@ import java.util.Date;
  * @author MyLaptop
  */
 
-
 public class NewJFramePenghitungUmurFrame extends javax.swing.JFrame {
 
     /**
      * Creates new form NewJFramePenghitungUmurFrame
-     */
+     */   
+    private volatile boolean stopFetching = false;
+    private Thread peristiwaThread; 
     public NewJFramePenghitungUmurFrame() {
         initComponents();
     }
@@ -42,6 +43,9 @@ public class NewJFramePenghitungUmurFrame extends javax.swing.JFrame {
         btnKeluar = new javax.swing.JButton();
         jPanel2 = new javax.swing.JPanel();
         jLabel4 = new javax.swing.JLabel();
+        jPanel3 = new javax.swing.JPanel();
+        jScrollPane1 = new javax.swing.JScrollPane();
+        txtAreaPeristiwa = new javax.swing.JTextArea();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -150,26 +154,43 @@ public class NewJFramePenghitungUmurFrame extends javax.swing.JFrame {
                 .addGap(20, 20, 20))
         );
 
+        txtAreaPeristiwa.setColumns(20);
+        txtAreaPeristiwa.setRows(5);
+        jScrollPane1.setViewportView(txtAreaPeristiwa);
+
+        javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
+        jPanel3.setLayout(jPanel3Layout);
+        jPanel3Layout.setHorizontalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane1)
+        );
+        jPanel3Layout.setVerticalGroup(
+            jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 298, Short.MAX_VALUE)
+        );
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 226, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
-
-
-
+   
     private void btnHitungActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHitungActionPerformed
-Date tanggalLahir = dateChooserTanggalLahir.getDate();
+
+        
+        Date tanggalLahir = dateChooserTanggalLahir.getDate();
 
     if (tanggalLahir != null) {
         LocalDate lahir = tanggalLahir.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
@@ -184,6 +205,16 @@ Date tanggalLahir = dateChooserTanggalLahir.getDate();
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd-MM-yyyy");
         txtHariUlangTahunBerikutnya.setText(hariUlangTahun + " (" + ulangTahunBerikutnya.format(formatter) + ")");
+        
+    txtAreaPeristiwa.setText("Mengambil data peristiwa penting...\n");
+
+    stopFetching = false; // pastikan flag berhenti = false
+
+    peristiwaThread = new Thread(() -> {
+    helper.getPeristiwaBarisPerBaris(lahir, txtAreaPeristiwa, () -> stopFetching);
+    });
+    peristiwaThread.start();
+
     } else {
         javax.swing.JOptionPane.showMessageDialog(this, "Silakan pilih tanggal lahir terlebih dahulu!");
     }//GEN-LAST:event_btnHitungActionPerformed
@@ -242,6 +273,9 @@ txtHariUlangTahunBerikutnya.setText("");
     private javax.swing.JLabel jLabel4;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
+    private javax.swing.JPanel jPanel3;
+    private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JTextArea txtAreaPeristiwa;
     private javax.swing.JTextField txtHariUlangTahunBerikutnya;
     private javax.swing.JTextField txtUmur;
     // End of variables declaration//GEN-END:variables
