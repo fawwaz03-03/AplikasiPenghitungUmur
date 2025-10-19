@@ -82,7 +82,9 @@ public class PenghitungUmurHelper {
                 JSONObject event = events.getJSONObject(i);
                 String year = event.getString("year");
                 String description = event.getString("description");
-                String peristiwa = year + ": " + description;
+                String translated = translateToIndonesian(description);
+                String peristiwa = year + ": " + translated;
+
 
                 javax.swing.SwingUtilities.invokeLater(() ->
                     txtAreaPeristiwa.append(peristiwa + "\n"));
@@ -94,5 +96,31 @@ public class PenghitungUmurHelper {
         } catch (Exception e) {
             txtAreaPeristiwa.setText("Gagal mendapatkan data peristiwa: " + e.getMessage());
         }
+        
     }
+    // 🔹 Tambahkan di dalam class PenghitungUmurHelper
+public String translateToIndonesian(String text) {
+    try {
+        String urlString = "https://api.mymemory.translated.net/get?q=" +
+                            java.net.URLEncoder.encode(text, "UTF-8") +
+                            "&langpair=en|id";
+        URL url = new URL(urlString);
+        HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+        conn.setRequestMethod("GET");
+
+        BufferedReader in = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+        StringBuilder response = new StringBuilder();
+        String line;
+        while ((line = in.readLine()) != null) {
+            response.append(line);
+        }
+        in.close();
+
+        JSONObject json = new JSONObject(response.toString());
+        return json.getJSONObject("responseData").getString("translatedText");
+    } catch (Exception e) {
+        return "(Gagal diterjemahkan)";
+    }
+}
+
 }
